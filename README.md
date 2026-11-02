@@ -1,13 +1,14 @@
 <img src="https://plugins.jetbrains.com/files/12693/65249/icon/pluginIcon_dark.svg" height="100" alt="Plugin's icon"/>
 
-# Flutter Enhancement Suite
+# Flutter Suite
 
-[![Build](https://github.com/marius-h/flutter_enhancement_suite/actions/workflows/build.yml/badge.svg)](https://github.com/marius-h/flutter_enhancement_suite/actions/workflows/build.yml)
-[![Version](https://img.shields.io/jetbrains/plugin/v/12693-flutter-enhancement-suite.svg)](https://plugins.jetbrains.com/plugin/12693-flutter-enhancement-suite)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/12693-flutter-enhancement-suite.svg)](https://plugins.jetbrains.com/plugin/12693-flutter-enhancement-suite)
-[![Ratings](https://img.shields.io/jetbrains/plugin/r/rating/12693-flutter-enhancement-suite.svg)](https://plugins.jetbrains.com/plugin/12693-flutter-enhancement-suite)
+[![Build](https://github.com/mengporly-git/flutter_suite/actions/workflows/build.yml/badge.svg)](https://github.com/mengporly-git/flutter_suite/actions/workflows/build.yml)
 
 <!-- Plugin description -->
+
+**Flutter Suite** is a community-maintained fork of [Flutter Enhancement Suite](https://github.com/marius-h/flutter_enhancement_suite), originally created by Marius Höfler. This fork is maintained by Mengpor Ly and updates the plugin for IntelliJ IDEA and Android Studio 2026.
+
+Source code is available in the [Flutter Suite repository](https://github.com/mengporly-git/flutter_suite). Each plugin archive also includes its corresponding source and build files in `META-INF/flutter-suite-source.zip` inside the plugin JAR. Licensed under GPL-3.0; the original copyright and attribution are retained.
 
 Simplify pubspec.yaml management, auto-complete pub packages & view package's changelogs, and documentation. Boost your workflow with editor features like parameter name and variable type hints, widget creation & extraction, snippets, and icon previews. 
 <p>
@@ -49,17 +50,8 @@ Download now to enhance your Flutter development experience!
 
 ## Editor Features
 
-<h3>Parameter Name Hints</h3>
-<p>When opting for non-named parameters, the plugin supports you by displaying parameter names alongside matching arguments during method calls.</p>
-<p>
-<img src="https://i.imgur.com/Y7lgwq5.png" width="400" alt="Parameter name hints screenshot"/>
-<p>
-
-<h3>Variable Type Hints</h3>
-<p>Show the type of variable as an inlay hint next to it.</p>
-<p>Use the toggle in the settings (<i>Editor | Inlay Hints | Types | Dart</i>) to show it before or after the variable's name.</p>
-<p>
-<img src="https://i.imgur.com/PhHQxkv.png" width="400" alt="Variable type hints screenshot"/>
+<h3>Parameter and Variable Type Hints</h3>
+<p>These hints are provided by Dart plugin 510 or newer with Dart SDK 3.14 or newer. Enable them under <i>Editor | Inlay Hints | Dart</i>. Flutter Suite uses the built-in providers to avoid duplicate hints and obsolete analysis-server APIs.</p>
 <p>
 
 <h3>Insights of Usages, Implementations and Code Contributors</h3>
@@ -111,18 +103,37 @@ A bunch of snippets/LiveTemplates for quicker coding. Use <code>ctrl+Q</code> or
 
 <!-- Plugin description end -->
 
+## Compatibility
+
+Flutter Suite 1.8 requires IntelliJ Platform build 261 or newer (IntelliJ IDEA 2026.1+ and Android Studio based on that platform), with the Flutter, Dart, and YAML plugins enabled. Flutter Suite uses its own plugin ID (`com.mengporly.flutter_suite`) and is distributed separately from Flutter Enhancement Suite. Disable or uninstall Flutter Enhancement Suite before enabling this fork to avoid duplicate editor extensions.
+
 ## :arrow_down:&nbsp;How to install?
 
-You can install plugin directly from IntelliJ IDEA or Android Studio:
+For a locally built release, open _Settings | Plugins_, use the gear menu's _Install Plugin from Disk…_, and select `build/distributions/flutter-suite-1.8.0.zip`. Restart the IDE if prompted.
+
+Once the release is published, you can install it from IntelliJ IDEA or Android Studio:
 
 1. Open _Preferences_
 2. Choose _Plugins_
 3. Select the _Marketplace_ tab
-4. Search for **Flutter Enhancement Suite**
+4. Search for **Flutter Suite**
 5. Click on _install_
 
 ## :card_file_box:&nbsp;How can I contribute to this plugin?
 
-* Create a [bug report](https://github.com/marius-h/flutter_enhancement_suite/issues/new?assignees=&labels=bug&template=i-encountered-a-bug-while-using-the-plugin.md&title=) when accounting a bug
-* Create a [feature request](https://github.com/marius-h/flutter_enhancement_suite/issues/new?assignees=&labels=enhancement&template=i-d-like-to-request-a-feature.md&title=)
-* Open up a [pull request](https://github.com/marius-h/flutter_enhancement_suite/pulls)
+* Create a [bug report](https://github.com/mengporly-git/flutter_suite/issues/new?assignees=&labels=bug&template=i-encountered-a-bug-while-using-the-plugin.md&title=) when accounting a bug
+* Create a [feature request](https://github.com/mengporly-git/flutter_suite/issues/new?assignees=&labels=enhancement&template=i-d-like-to-request-a-feature.md&title=)
+* Open up a [pull request](https://github.com/mengporly-git/flutter_suite/pulls)
+
+## Building and verifying
+
+Use JDK 21 and the Gradle wrapper:
+
+```sh
+./gradlew check buildPlugin
+./gradlew verifyPlugin
+```
+
+The default SDK is IntelliJ IDEA 2026.1.3. Plugin Verifier checks IntelliJ IDEA 2026.1.3 and 2026.2.3. To check installed IDEs instead, pass `-PverificationLocalPath="/path/to/Android Studio.app"` (or comma-separated IDE paths).
+
+To build against a local IDE and its installed Flutter/Dart plugins, pass `-PplatformLocalPath="/path/to/Android Studio.app"` and `-PplatformLocalPlugins="/path/to/plugins/Dart,/path/to/plugins/flutter-intellij"`. For a 2026.2 SDK, run Gradle with JDK 25 and add `-PjavaVersion=25`; the plugin still emits Java 21 bytecode for the 2026.1 baseline.

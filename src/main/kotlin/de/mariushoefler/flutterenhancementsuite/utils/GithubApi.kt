@@ -3,7 +3,7 @@ package de.mariushoefler.flutterenhancementsuite.utils
 import de.mariushoefler.flutterenhancementsuite.exceptions.MarkdownParseException
 import de.mariushoefler.flutterenhancementsuite.models.RepositoryInfo
 import de.mariushoefler.flutterenhancementsuite.models.RepositoryReadme
-import org.json.JSONObject
+import com.google.gson.JsonObject
 import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -15,7 +15,7 @@ import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Url
-import java.net.URL
+import java.net.URI
 
 object GithubApi {
     private val githubApiService by lazy { GithubApiService.create() }
@@ -25,10 +25,10 @@ object GithubApi {
     fun formatMarkdownAsHtml(text: String, repoUrl: String): String {
         val context = repoUrl.replace(Regex("https?://github.com/"), "")
 
-        val jsonObj = JSONObject()
-        jsonObj.put("text", text)
-        jsonObj.put("mode", "gfm")
-        jsonObj.put("context", context)
+        val jsonObj = JsonObject()
+        jsonObj.addProperty("text", text)
+        jsonObj.addProperty("mode", "gfm")
+        jsonObj.addProperty("context", context)
 
         return githubApiService.postMarkdown(jsonObj.toString()).execute().body() ?: throw MarkdownParseException(text)
     }
@@ -39,7 +39,7 @@ object GithubApi {
             .replace("tree/", "")
             .replace("blob/", "")
 
-        val path = URL(fileUrl).path
+        val path = URI(fileUrl).path
         val pathParts = path.split("/")
         if (pathParts.size < 2) return null
         val owner = pathParts[1]

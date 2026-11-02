@@ -8,7 +8,7 @@ import com.intellij.psi.PsiFile
 import de.mariushoefler.flutterenhancementsuite.utils.PubApi
 import de.mariushoefler.flutterenhancementsuite.utils.REGEX_DEPENDENCY
 import de.mariushoefler.flutterenhancementsuite.utils.isPubspecFile
-import io.flutter.utils.FlutterModuleUtils
+import io.flutter.pub.PubRoot
 
 val changelogKey = Key<String>("changelog")
 
@@ -43,7 +43,7 @@ class PubChangelogProvider : DocumentationProvider {
         val cachedValue = element.getUserData(changelogKey)
         if (cachedValue != null) return cachedValue
 
-        if (!FlutterModuleUtils.isInFlutterModule(element)) return null
+        if (PubRoot.forPsiFile(element.containingFile)?.declaresFlutter() != true) return null
 
         val changelogData = element.parent?.parent?.firstChild?.text?.let {
             PubApi.getPackageChangelog(it)

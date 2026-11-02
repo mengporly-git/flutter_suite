@@ -1,4 +1,4 @@
-# Flutter Enhancement Suite - Snippets :scissors: 
+# Flutter Suite - Snippets :scissors:
 
 - [Dart Snippets](https://github.com/marius-h/flutter_enhancement_suite/blob/master/SNIPPETS.md#dart-code-snippets)
 - [Flutter Snippets](https://github.com/marius-h/flutter_enhancement_suite/blob/master/SNIPPETS.md#flutter-widget-snippets)

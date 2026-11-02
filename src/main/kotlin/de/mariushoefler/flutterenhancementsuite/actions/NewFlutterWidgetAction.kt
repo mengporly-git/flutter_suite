@@ -49,17 +49,11 @@ class NewFlutterWidgetAction(
         return super.createFileFromTemplate(name?.toSnakeCase(), template, dir)
     }
 
-    override fun isAvailable(dataContext: DataContext?): Boolean {
-        dataContext?.let {
-            LangDataKeys.MODULE.getData(dataContext)?.let { module ->
-                if (super.isAvailable(dataContext)) {
-                    val cond2 =
-                        (DartSdk.getDartSdk(module.project) != null && ModuleTypeWithWebFeatures.isAvailable(module))
-                    return FileTypeIndex.containsFileOfType(DartFileType.INSTANCE, module.moduleContentScope) || cond2
-                }
-            }
-        }
-        return super.isAvailable(dataContext)
+    override fun isAvailable(dataContext: DataContext): Boolean {
+        if (!super.isAvailable(dataContext)) return false
+        val module = LangDataKeys.MODULE.getData(dataContext) ?: return true
+        val hasDartSdk = DartSdk.getDartSdk(module.project) != null && ModuleTypeWithWebFeatures.isAvailable(module)
+        return FileTypeIndex.containsFileOfType(DartFileType.INSTANCE, module.moduleContentScope) || hasDartSdk
     }
 
     override fun getActionName(directory: PsiDirectory?, newName: String, templateName: String?) = "New Flutter Widget"

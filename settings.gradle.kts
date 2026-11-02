@@ -1,1 +1,1 @@
-rootProject.name = "flutterenhancementsuite"
+rootProject.name = "flutter-suite"

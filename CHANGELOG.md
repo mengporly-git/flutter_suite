@@ -2,10 +2,41 @@
 
 ## Unreleased
 
+## 1.8.0 - 2026-11-02
+
+### Added
+
+- Include the corresponding source code, build files, GPL-3.0 license, and upstream attribution in each plugin archive.
+
 ### Changed
+
+- Rename the plugin to **Flutter Suite**, a community-maintained fork of Flutter Enhancement Suite by Marius Höfler, maintained by Mengpor Ly.
+- Publish under the new plugin ID `com.mengporly.flutter_suite` as a separate JetBrains Marketplace listing.
+- Update compatibility for IntelliJ IDEA 2026.1+ and Android Studio based on IntelliJ Platform build 261 or newer.
+- Migrate to IntelliJ Platform Gradle Plugin 2.x, Gradle 9.3.1, and Kotlin 2.3.20.
+- Use the Dart plugin’s built-in parameter and type hints. These require Dart plugin 510+ and Dart SDK 3.14+ and can be enabled under **Editor | Inlay Hints | Dart**.
+- Point bug reports and source links to the Flutter Suite repository.
+
+### Fixed
+
+- Fix widget creation and package completion overrides for current IntelliJ APIs.
+- Fix package changelog detection using the current Flutter package-root API.
+- Replace the unavailable platform JSON dependency with Gson for GitHub Markdown requests.
+- Fix the plugin ID used in bug reports and retrieve optional version details through the public metadata service when available.
+
+### Compatibility
+
+- Verified with JetBrains Plugin Verifier against IntelliJ IDEA 2026.1.3 and Android Studio 2026.2.2.
+- Disable or uninstall Flutter Enhancement Suite before enabling Flutter Suite to avoid duplicate editor extensions.
+
+## 1.7.1 - 2023-12-20
+
+### Changed
+
 - Ignore package versions which were retracted from pub.dev (#262)
 
 ### Fixed
+
 - Fix exception when including a package which is not published on pub.dev (#260)
 - Fix exception when Pub API could not be reached (#261)
 

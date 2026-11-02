@@ -1,7 +1,7 @@
-<idea-plugin>
-    <id>de.mariushoefler.flutter_enhancement_suite</id>
-    <name>Flutter Enhancement Suite</name>
-    <vendor email="contact@mariushoefler.de">Marius Höfler</vendor>
+<idea-plugin url="https://github.com/mengporly-git/flutter_suite">
+    <id>com.mengporly.flutter_suite</id>
+    <name>Flutter Suite</name>
+    <vendor email="ly.porpor@gmail.com" url="https://github.com/mengporly-git">Mengpor Ly</vendor>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.yaml</depends>
@@ -11,10 +11,7 @@
     <extensions defaultExtensionNs="com.intellij">
         <breadcrumbsInfoProvider implementation="de.mariushoefler.flutterenhancementsuite.editor.DartBreadcrumbsInfoProvider"/>
 
-        <codeInsight.parameterNameHints implementationClass="de.mariushoefler.flutterenhancementsuite.codeInsight.hints.DartInlayParameterHintsProvider"
-                                        language="Dart"/>
-        <codeInsight.inlayProvider implementationClass="de.mariushoefler.flutterenhancementsuite.codeInsight.hints.types.DartTypeInlayHintsProvider"
-                                   language="Dart"/>
+        <!-- Parameter and type hints are supplied by the Dart plugin (510+). -->
 
         <!--        Dart Code Snippets-->
         <defaultLiveTemplates file="/liveTemplates/Dart.xml"/>

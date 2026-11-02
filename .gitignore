@@ -107,3 +107,7 @@ fabric.properties
 hs_err_pid*
 .settings/
 local.properties
+
+# IntelliJ Platform Gradle plugin development sandbox
+.intellijPlatform/
+.kotlin/

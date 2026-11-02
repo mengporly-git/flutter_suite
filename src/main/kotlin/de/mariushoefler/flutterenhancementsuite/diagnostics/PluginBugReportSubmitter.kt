@@ -22,7 +22,7 @@ import java.awt.Component
 class PluginBugReportSubmitter : ErrorReportSubmitter() {
 
     override fun getReportActionText(): String {
-        return "Create Bug Report for Flutter Enhancement Suite"
+        return "Create Bug Report for Flutter Suite"
     }
 
     override fun submit(
@@ -70,7 +70,7 @@ class PluginBugReportSubmitter : ErrorReportSubmitter() {
         val builder = StringBuilder()
 
         builder.append("Please file this bug report at ")
-        builder.append("https://github.com/marius-h/flutter_enhancement_suite/issues/new")
+        builder.append("https://github.com/mengporly-git/flutter_suite/issues/new")
         builder.append(".\n")
         builder.append("\n")
         builder.append("---\n")

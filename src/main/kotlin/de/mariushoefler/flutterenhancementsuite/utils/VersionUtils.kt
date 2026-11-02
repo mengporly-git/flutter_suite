@@ -1,6 +1,5 @@
 package de.mariushoefler.flutterenhancementsuite.utils
 
-import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.extensions.PluginId
 import de.mariushoefler.flutterenhancementsuite.exceptions.FlutterVersionNotFoundException
@@ -16,25 +15,39 @@ const val OUTPUT_STREAM_SIZE = 4096
 const val FLUTTER_VERSION_TIMEOUT = 3L
 
 fun fetchThisPluginVersion(builder: StringBuilder) {
-    val plugin = PluginManagerCore.getPlugin(PluginId.getId("de.mariushoefler.flutterenhancementsuite"))
+    val plugin = findPluginVersion(PluginId.getId("com.mengporly.flutter_suite"))
     if (plugin != null) {
-        builder.append(" • Flutter Enhancement Suite plugin `").append(plugin.version).append("`")
+        builder.append(" • Flutter Suite plugin `").append(plugin).append("`")
     }
 }
 
 fun fetchDartPluginVersion(builder: StringBuilder) {
-    val dartPlugin = PluginManagerCore.getPlugin(PluginId.getId("Dart"))
+    val dartPlugin = findPluginVersion(PluginId.getId("Dart"))
     if (dartPlugin != null) {
-        builder.append(" • Dart plugin `").append(dartPlugin.version).append("`")
+        builder.append(" • Dart plugin `").append(dartPlugin).append("`")
     }
 }
 
 fun fetchFlutterPluginVersion(builder: StringBuilder) {
     val pid = FlutterUtils.getPluginId()
-    val flutterPlugin = PluginManagerCore.getPlugin(pid)
+    val flutterPlugin = findPluginVersion(pid)
     if (flutterPlugin != null) {
-        builder.append(" • Flutter plugin `").append(pid.idString).append(' ').append(flutterPlugin.version)
+        builder.append(" • Flutter plugin `").append(pid.idString).append(' ').append(flutterPlugin)
             .append("`")
+    }
+}
+
+// PluginDetailsService is public starting in 2026.2. Resolve it lazily so the
+// 2026.1 baseline can load the plugin without linking to a class it doesn't have.
+// Version details are optional diagnostic information on older IDEs.
+private fun findPluginVersion(id: PluginId): String? {
+    return try {
+        val serviceClass = Class.forName("com.intellij.ide.plugins.PluginDetailsService")
+        val service = serviceClass.getMethod("getInstance").invoke(null)
+        val details = serviceClass.getMethod("findDetails", PluginId::class.java).invoke(service, id)
+        details?.javaClass?.getMethod("getVersion")?.invoke(details) as? String
+    } catch (_: ReflectiveOperationException) {
+        null
     }
 }
 
