@@ -75,7 +75,7 @@ jobs:
 
       # Run tests
       - name: Run Tests
-        run: ./gradlew check buildPlugin
+        run: ./gradlew check buildPlugin verifyPluginStructure
 
       # Collect Tests Result of failed tests
       - name: Collect Tests Result

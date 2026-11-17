@@ -9,7 +9,6 @@ import com.jetbrains.lang.dart.DartLanguage
 import com.jetbrains.lang.dart.psi.DartClassDefinition
 import com.jetbrains.lang.dart.psi.DartFactoryConstructorDeclaration
 import com.jetbrains.lang.dart.psi.DartMethodDeclaration
-import com.jetbrains.lang.dart.psi.DartPsiCompositeElement
 import com.jetbrains.lang.dart.psi.DartVarAccessDeclaration
 import icons.FlutterIcons
 import javax.swing.Icon
@@ -25,7 +24,7 @@ class DartBreadcrumbsInfoProvider : BreadcrumbsProvider {
 
     override fun acceptElement(e: PsiElement) = when (e) {
         is DartClassDefinition, is DartFactoryConstructorDeclaration, is DartMethodDeclaration, is DartVarAccessDeclaration -> {
-            e is DartPsiCompositeElement && e.name != null
+            e.name != null
         }
 
         else -> false

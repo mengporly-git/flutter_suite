@@ -1,5 +1,7 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 fun properties(key: String) = providers.gradleProperty(key)
@@ -27,10 +29,9 @@ dependencies {
     implementation(libs.gsonConverter)
     implementation(libs.scalarsConverter)
     testImplementation("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.12.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
 
     intellijPlatform {
+        testFramework(TestFrameworkType.Platform)
         val localPath = properties("platformLocalPath")
         if (localPath.isPresent) {
             local(localPath.get())
@@ -95,14 +96,21 @@ intellijPlatform {
         channels = properties("pluginVersion").map { listOf(it.split('-').getOrElse(1) { "default" }.split('.').first()) }
     }
     pluginVerification {
+        failureLevel = listOf(
+            FailureLevel.COMPATIBILITY_PROBLEMS,
+            FailureLevel.INVALID_PLUGIN,
+            FailureLevel.MISSING_DEPENDENCIES,
+            FailureLevel.INTERNAL_API_USAGES,
+            FailureLevel.OVERRIDE_ONLY_API_USAGES,
+        )
         ides {
             val localPath = properties("verificationLocalPath")
             if (localPath.isPresent) {
                 localPath.get().split(',').map(String::trim).forEach { local(it) }
             } else {
-                // Check both Java 21 and Java 25 platform generations.
-                create("IU", "2026.1.3")
-                create("IU", "2026.2.3")
+                create("IU", "2026.1.5.1")
+                create("IU", "2026.2.4")
+                create("IU", "2026.3")
             }
         }
     }
@@ -135,6 +143,6 @@ tasks {
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
         compilerOptions.jvmTarget = JvmTarget.JVM_21
     }
-    test { useJUnitPlatform() }
+    test { useJUnit() }
     publishPlugin { dependsOn("patchChangelog") }
 }

@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 1.8.2 - 2026-11-17
+
+### Changed
+
+- Replace the Flutter Suite logo on JetBrains Marketplace and in the IDE plugin manager.
+
+## 1.8.1 - 2026-11-17
+
+### Added
+
+- Add an **Update all packages** quick fix for outdated dependencies in `pubspec.yaml`. It applies the updates together and runs `flutter pub get` once.
+
+### Fixed
+
+- Scope the PSI listener to the widget extraction operation and remove the deprecated listener API.
+
+### Removed
+
+- Remove the Dart Code Vision authors hint, which used an experimental VCS API that the plugin cannot load on IntelliJ IDEA 2026.3. Usage and implementation hints remain available.
+
 ## 1.8.0 - 2026-11-02
 
 ### Added

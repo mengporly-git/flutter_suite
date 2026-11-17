@@ -54,11 +54,8 @@ Download now to enhance your Flutter development experience!
 <p>These hints are provided by Dart plugin 510 or newer with Dart SDK 3.14 or newer. Enable them under <i>Editor | Inlay Hints | Dart</i>. Flutter Suite uses the built-in providers to avoid duplicate hints and obsolete analysis-server APIs.</p>
 <p>
 
-<h3>Insights of Usages, Implementations and Code Contributors</h3>
-<p>Gain visibility into the frequency of usage for your classes, functions, and variables within your codebase and track code contributors effortlessly for VCS-enabled projects.</p>
-<p>
-<img src="https://i.imgur.com/8dADwDK.png" width="400" alt="See insights of usages and code contributors"/>
-<img src="https://i.imgur.com/hSEKvXH.png" width="400" alt="See insights of usages and code contributors"/>
+<h3>Usages and Implementations</h3>
+<p>See usage and implementation counts for Dart declarations directly in the editor.</p>
 <p>
 
 <h3>Quickly make classes, functions and variables private or public</h3>
@@ -109,7 +106,7 @@ Flutter Suite 1.8 requires IntelliJ Platform build 261 or newer (IntelliJ IDEA 2
 
 ## :arrow_down:&nbsp;How to install?
 
-For a locally built release, open _Settings | Plugins_, use the gear menu's _Install Plugin from Disk…_, and select `build/distributions/flutter-suite-1.8.0.zip`. Restart the IDE if prompted.
+For a locally built release, open _Settings | Plugins_, use the gear menu's _Install Plugin from Disk…_, and select the versioned ZIP in `build/distributions/`. Restart the IDE if prompted.
 
 Once the release is published, you can install it from IntelliJ IDEA or Android Studio:
 
@@ -130,10 +127,10 @@ Once the release is published, you can install it from IntelliJ IDEA or Android 
 Use JDK 21 and the Gradle wrapper:
 
 ```sh
-./gradlew check buildPlugin
+./gradlew check buildPlugin verifyPluginStructure
 ./gradlew verifyPlugin
 ```
 
-The default SDK is IntelliJ IDEA 2026.1.3. Plugin Verifier checks IntelliJ IDEA 2026.1.3 and 2026.2.3. To check installed IDEs instead, pass `-PverificationLocalPath="/path/to/Android Studio.app"` (or comma-separated IDE paths).
+The default SDK is IntelliJ IDEA 2026.1.3. Plugin Verifier checks IntelliJ IDEA 2026.1.5.1, 2026.2.4, and 2026.3. To check installed IDEs instead, pass `-PverificationLocalPath="/path/to/Android Studio.app"` (or comma-separated IDE paths).
 
 To build against a local IDE and its installed Flutter/Dart plugins, pass `-PplatformLocalPath="/path/to/Android Studio.app"` and `-PplatformLocalPlugins="/path/to/plugins/Dart,/path/to/plugins/flutter-intellij"`. For a 2026.2 SDK, run Gradle with JDK 25 and add `-PjavaVersion=25`; the plugin still emits Java 21 bytecode for the 2026.1 baseline.

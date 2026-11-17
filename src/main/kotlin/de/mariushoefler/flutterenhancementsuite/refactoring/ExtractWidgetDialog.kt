@@ -1,14 +1,15 @@
 package de.mariushoefler.flutterenhancementsuite.refactoring
 
 import com.intellij.codeInsight.actions.OptimizeImportsProcessor
-import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.runUndoTransparentWriteAction
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageType
 import com.intellij.openapi.ui.popup.util.PopupUtil
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiParserFacade
@@ -39,10 +40,9 @@ internal class ExtractWidgetDialog(
     val file: VirtualFile,
     var editor: Editor?,
     myRefactoring: ExtractWidgetRefactoring
-) : ServerRefactoringDialog<ExtractWidgetRefactoring>(project, editor, myRefactoring), Disposable {
+) : ServerRefactoringDialog<ExtractWidgetRefactoring>(project, editor, myRefactoring) {
 
     private val myNameField = JTextField()
-    private val myWidgetTreeChangeListener = WidgetTreeChangeListener()
 
     init {
         title = "Extract Widget to New File"
@@ -86,13 +86,19 @@ internal class ExtractWidgetDialog(
     }
 
     override fun doAction() {
-        PsiManager.getInstance(project).addPsiTreeChangeListener(myWidgetTreeChangeListener, this)
-        super.doAction()
-        FileDocumentManager.getInstance().saveAllDocuments()
-    }
-
-    override fun dispose() {
-        super.dispose()
+        val psiManager = PsiManager.getInstance(project)
+        val document = FileDocumentManager.getInstance().getDocument(file)
+        val listenerLifetime = Disposer.newDisposable("Extract Flutter widget")
+        try {
+            psiManager.addPsiTreeChangeListener(WidgetTreeChangeListener(), listenerLifetime)
+            super.doAction()
+            if (isOK && document != null) {
+                PsiDocumentManager.getInstance(project).commitDocument(document)
+            }
+            FileDocumentManager.getInstance().saveAllDocuments()
+        } finally {
+            Disposer.dispose(listenerLifetime)
+        }
     }
 
     override fun createCenterPanel(): JComponent? = null
@@ -131,24 +137,28 @@ internal class ExtractWidgetDialog(
 
     override fun getPreferredFocusedComponent() = myNameField
 
-    inner class WidgetTreeChangeListener : PsiTreeChangeListenerImpl() {
-        override fun childAdded(event: PsiTreeChangeEvent) {
-            event.file?.let { eventFile ->
-                if (eventFile.virtualFile.path == file.path && event.child.text.startsWith("class")) {
-                    file.refresh(true, true) {
-                        val originalFile = PsiManager.getInstance(project).findFile(file)
-                        val fileName = myNameField.text.toSnakeCase() + ".dart"
-                        val pubspecFile = PubspecYamlUtil.findPubspecYamlFile(project, file)
+    private inner class WidgetTreeChangeListener : PsiTreeChangeListenerImpl() {
+        private var extractionScheduled = false
 
-                        if (originalFile != null && pubspecFile != null) {
-                            extractWidget(originalFile, fileName, pubspecFile, event)
-                        } else {
-                            PopupUtil.showBalloonForActiveComponent(
-                                "Unable to find the pubspec.yaml file in your project",
-                                MessageType.ERROR
-                            )
-                        }
-                    }
+        override fun childAdded(event: PsiTreeChangeEvent) {
+            if (extractionScheduled || event.file?.virtualFile != file) return
+            val widget = event.child as? DartClassDefinition ?: return
+            if (widget.name != myNameField.text) return
+            extractionScheduled = true
+
+            val fileName = myNameField.text.toSnakeCase() + ".dart"
+            file.refresh(true, true) {
+                if (project.isDisposed) return@refresh
+                val originalFile = PsiManager.getInstance(project).findFile(file)
+                val pubspecFile = PubspecYamlUtil.findPubspecYamlFile(project, file)
+
+                if (originalFile != null && pubspecFile != null) {
+                    extractWidget(originalFile, fileName, pubspecFile, widget)
+                } else {
+                    PopupUtil.showBalloonForActiveComponent(
+                        "Unable to find the pubspec.yaml file in your project",
+                        MessageType.ERROR
+                    )
                 }
             }
         }
@@ -163,12 +173,12 @@ internal class ExtractWidgetDialog(
             originalFile: PsiFile,
             fileName: String,
             pubspecFile: VirtualFile,
-            event: PsiTreeChangeEvent
+            widget: DartClassDefinition
         ) = runUndoTransparentWriteAction {
+            if (!widget.isValid) return@runUndoTransparentWriteAction
             val newFile = originalFile.containingDirectory?.findFile(fileName)
                 ?: originalFile.containingDirectory?.createFile(fileName)
 
-            PsiManager.getInstance(project).removePsiTreeChangeListener(myWidgetTreeChangeListener)
             newFile?.let {
                 val projectName = PubspecYamlUtil.getDartProjectName(pubspecFile)
                 val pathToNewFile = projectName + it.virtualFile.path.split("lib")[1]
@@ -179,8 +189,8 @@ internal class ExtractWidgetDialog(
                     it.addAfter(space, it.add(importStatement))
                 }
                 originalFile.addAfter(space, originalFile.addBefore(importStatementOrig, originalFile.firstChild))
-                it.add(event.child)
-                event.child.delete()
+                it.add(widget)
+                widget.delete()
                 formatFiles(mutableListOf(it, originalFile))
             }
         }

@@ -1,72 +1,59 @@
 package de.mariushoefler.flutterenhancementsuite.utils
 
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.PsiFile
+import com.intellij.util.text.SemVer
 import de.mariushoefler.flutterenhancementsuite.exceptions.GetLatestPackageVersionException
 import de.mariushoefler.flutterenhancementsuite.exceptions.PubApiCouldNotBeReachedException
+import de.mariushoefler.flutterenhancementsuite.models.DependencyConstraint
 import de.mariushoefler.flutterenhancementsuite.models.VersionDescription
+import org.jetbrains.yaml.psi.YAMLFile
+import org.jetbrains.yaml.psi.YAMLMapping
+import org.jetbrains.yaml.psi.YAMLScalar
+import java.io.IOException
 
-class FileParser(private val file: PsiFile) {
+object FileParser {
+    private val dependencySections = listOf("dependencies", "dev_dependencies")
+    private val versionConstraint =
+        Regex("""(['"]?)(?:\^|[<>]=?\s*|=\s*)?([0-9]+\.[0-9]+\.[0-9]+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\1""")
 
-    fun checkFile(): List<VersionDescription> {
-        return if (file.isPubspecFile()) {
-            getVersionsFromFile()
-        } else {
-            emptyList()
-        }
-    }
-
-    private fun getVersionsFromFile(): MutableList<VersionDescription> {
-        val problemDescriptionList = mutableListOf<VersionDescription>()
-        val packageLines = file.readPackageLines()
-        packageLines
-            .mapNotNull { pair -> mapToVersionDescription(pair) }
-            .forEach { versionDescription ->
-                val currentVersionWithoutExtras = versionDescription.currentVersion.split("-").first()
-                if (isNewerVersion(currentVersionWithoutExtras, versionDescription.latestVersion)) {
-                    problemDescriptionList.add(versionDescription)
+    fun collectDependencies(file: PsiFile): Map<DependencyConstraint, YAMLScalar> {
+        val root = (file as? YAMLFile)?.documents?.singleOrNull()?.topLevelValue as? YAMLMapping
+            ?: return emptyMap()
+        return buildMap {
+            for (section in dependencySections) {
+                val mapping = root.getKeyValueByKey(section)?.value as? YAMLMapping ?: continue
+                for (entry in mapping.keyValues) {
+                    val scalar = entry.value as? YAMLScalar ?: continue
+                    val text = scalar.text
+                    val version = versionConstraint.matchEntire(text)?.groupValues?.get(2) ?: continue
+                    put(DependencyConstraint(section, entry.keyText, text, version), scalar)
                 }
             }
-        return problemDescriptionList
-    }
-
-    private fun isNewerVersion(current: String, latest: String): Boolean {
-        var vnum1 = 0
-        var vnum2 = 0
-        var i = 0
-        var j = 0
-        while (i < current.length || j < latest.length) {
-            while (i < current.length && current[i] != '.') {
-                vnum1 = (vnum1 * 10 + (current[i] - '0'))
-                i++
-            }
-            while (j < latest.length && latest[j] != '.') {
-                vnum2 = (vnum2 * 10 + (latest[j] - '0'))
-                j++
-            }
-            if (vnum1 > vnum2) return false
-            if (vnum2 > vnum1) return true
-
-            vnum2 = 0
-            vnum1 = 0
-            i++
-            j++
         }
-        return false
     }
 
-    private fun mapToVersionDescription(it: Pair<String, Int>): VersionDescription? {
-        val dependency = it.first
-        val counter = it.second
-
+    fun checkVersions(
+        dependencies: Collection<DependencyConstraint>,
+        getLatestVersion: (String) -> String = PubApi::getPackageLatestVersion
+    ): List<VersionDescription> = dependencies.mapNotNull { dependency ->
+        ProgressManager.checkCanceled()
+        val current = SemVer.parseFromText(dependency.version) ?: return@mapNotNull null
         val latestVersion = try {
-            PubApi.getPackageLatestVersion(dependency.getPubPackageName())
-        } catch (e: GetLatestPackageVersionException) {
-            return null
-        } catch (e: PubApiCouldNotBeReachedException) {
-            return null
+            getLatestVersion(dependency.name)
+        } catch (_: GetLatestPackageVersionException) {
+            return@mapNotNull null
+        } catch (_: PubApiCouldNotBeReachedException) {
+            return@mapNotNull null
+        } catch (_: IOException) {
+            return@mapNotNull null
         }
-        val currentVersion = dependency.getCurrentPubPackageVersion()
-
-        return VersionDescription(counter, currentVersion, latestVersion)
+        val latest = SemVer.parseFromText(latestVersion) ?: return@mapNotNull null
+        val comparison = latest.compareTo(current)
+        val newer = comparison > 0 || comparison == 0 && compareValues(latest.buildVersion(), current.buildVersion()) > 0
+        if (newer) VersionDescription(dependency, latestVersion) else null
     }
+
+    // Pub orders build identifiers using the same rules as prerelease identifiers.
+    private fun SemVer.buildVersion(): SemVer? = buildMeta?.let { SemVer(it, 0, 0, 0, it) }
 }
