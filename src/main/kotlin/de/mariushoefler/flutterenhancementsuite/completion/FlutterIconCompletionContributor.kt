@@ -1,61 +1,49 @@
 package de.mariushoefler.flutterenhancementsuite.completion
 
-import com.intellij.codeInsight.lookup.LookupElementBuilder
-import com.intellij.openapi.project.Project
-import com.jetbrains.lang.dart.ide.completion.DartCompletionExtension
-import com.jetbrains.lang.dart.ide.completion.DartServerCompletionContributor
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.lookup.LookupElement
+import com.intellij.codeInsight.lookup.LookupElementDecorator
+import com.intellij.codeInsight.lookup.LookupElementPresentation
+import com.intellij.psi.PsiElement
+import com.intellij.psi.util.PsiTreeUtil
+import de.mariushoefler.flutterenhancementsuite.editor.FlutterIcons
 import de.mariushoefler.flutterenhancementsuite.editor.icons.FontAwesomeIcons
 import de.mariushoefler.flutterenhancementsuite.editor.icons.IonIcons
 import de.mariushoefler.flutterenhancementsuite.editor.icons.MaterialCommunityIcons
 import de.mariushoefler.flutterenhancementsuite.editor.icons.MdiIcons
-import org.dartlang.analysis.server.protocol.CompletionSuggestion
-import javax.swing.Icon
 
-class FlutterIconCompletionContributor : DartCompletionExtension() {
-
-    override fun createLookupElement(project: Project, suggestion: CompletionSuggestion): LookupElementBuilder? {
-        val icon = findIcon(suggestion) ?: return null
-
-        return DartServerCompletionContributor
-            .createLookupElement(project, suggestion)
-            .withTypeText("", icon, false)
-            .withTypeIconRightAligned(true)
+class FlutterIconCompletionContributor : CompletionContributor() {
+    override fun fillCompletionVariants(parameters: CompletionParameters, result: CompletionResultSet) {
+        val icons = iconsFor(parameters.position) ?: return
+        result.runRemainingContributors(parameters) { suggestion ->
+            val original = suggestion.lookupElement
+            val decorated = decorate(original, icons)
+            result.passResult(if (decorated === original) suggestion else suggestion.withLookupElement(decorated))
+        }
     }
 
-    private fun findIcon(suggestion: CompletionSuggestion): Icon? {
-        val element = suggestion.element
-        if (element != null) {
-            val returnType = element.returnType
-            if (!returnType.isNullOrEmpty()) {
-                element.name?.let { name ->
-                    return getIconForDeclaringType(suggestion, name)
-                }
+    internal fun iconsFor(position: PsiElement): FlutterIcons<*>? {
+        val dot = PsiTreeUtil.prevVisibleLeaf(position) ?: return null
+        if (!dot.textMatches(".")) return null
+        return when (PsiTreeUtil.prevVisibleLeaf(dot)?.text) {
+            "FontAwesome" -> FontAwesomeIcons
+            "Ionicons" -> IonIcons
+            "MaterialCommunityIcons" -> MaterialCommunityIcons
+            "MdiIcons" -> MdiIcons
+            else -> null
+        }
+    }
+
+    internal fun decorate(original: LookupElement, icons: FlutterIcons<*>): LookupElement {
+        val icon = icons.getIcon(original.lookupString) ?: return original
+        return object : LookupElementDecorator<LookupElement>(original) {
+            override fun renderElement(presentation: LookupElementPresentation) {
+                super.renderElement(presentation)
+                presentation.setTypeText("", icon)
+                presentation.isTypeIconRightAligned = true
             }
         }
-
-        return null
-    }
-
-    private fun getIconForDeclaringType(
-        suggestion: CompletionSuggestion,
-        name: String
-    ) = when (suggestion.declaringType) {
-        "FontAwesome" -> {
-            FontAwesomeIcons.getIcon(name)
-        }
-
-        "Ionicons" -> {
-            IonIcons.getIcon(name)
-        }
-
-        "MaterialCommunityIcons" -> {
-            MaterialCommunityIcons.getIcon(name)
-        }
-
-        "MdiIcons" -> {
-            MdiIcons.getIcon(name)
-        }
-
-        else -> null
     }
 }

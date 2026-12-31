@@ -12,7 +12,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.refactoring.util.CommonRefactoringUtil
 import de.mariushoefler.flutterenhancementsuite.utils.ifLet
 import io.flutter.FlutterUtils
-import io.flutter.refactoring.ExtractWidgetRefactoring
 
 const val NAME_FIELD_WIDTH = 200
 const val SMALL_PADDING = 4
@@ -41,7 +40,7 @@ class ExtractWidgetToFileAction : DumbAwareAction() {
     private fun createExtractDialog(caret: Caret, project: Project, file: VirtualFile, editor: Editor) {
         val offset = caret.selectionStart
         val length = caret.selectionEnd - offset
-        val refactoring = ExtractWidgetRefactoring(project, file, offset, length)
+        val refactoring = WidgetFileRefactoring(project, file, offset, length)
 
         // Validate the initial status.
         val initialStatus = refactoring.checkInitialConditions() ?: return

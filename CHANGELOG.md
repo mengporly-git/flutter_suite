@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.8.3 - 2026-12-15
+
+### Fixed
+
+- Keep Flutter icon previews in Dart code completion without the deprecated Dart completion extension.
+- Use the Dart analysis server directly for **Extract Widget to New File** to avoid a Flutter API scheduled for removal.
+
 ## 1.8.2 - 2026-11-17
 
 ### Changed

@@ -79,11 +79,9 @@
         <annotator implementationClass="de.mariushoefler.flutterenhancementsuite.editor.UrlAnnotator"
                    order="first"
                    language="yaml"/>
-    </extensions>
 
-    <extensions defaultExtensionNs="Dart">
-        <completionExtension implementation="de.mariushoefler.flutterenhancementsuite.completion.FlutterIconCompletionContributor"
-                             order="last"/>
+        <completion.contributor language="Dart" order="first"
+                                implementationClass="de.mariushoefler.flutterenhancementsuite.completion.FlutterIconCompletionContributor"/>
     </extensions>
 
     <actions>

@@ -25,7 +25,6 @@ import com.jetbrains.lang.dart.util.PubspecYamlUtil
 import de.mariushoefler.flutterenhancementsuite.utils.createImportStatement
 import de.mariushoefler.flutterenhancementsuite.utils.extractDartImportStatements
 import de.mariushoefler.flutterenhancementsuite.utils.toSnakeCase
-import io.flutter.refactoring.ExtractWidgetRefactoring
 import java.awt.Dimension
 import java.awt.GridBagConstraints
 import java.awt.GridBagLayout
@@ -39,8 +38,8 @@ internal class ExtractWidgetDialog(
     project: Project,
     val file: VirtualFile,
     var editor: Editor?,
-    myRefactoring: ExtractWidgetRefactoring
-) : ServerRefactoringDialog<ExtractWidgetRefactoring>(project, editor, myRefactoring) {
+    myRefactoring: WidgetFileRefactoring
+) : ServerRefactoringDialog<WidgetFileRefactoring>(project, editor, myRefactoring) {
 
     private val myNameField = JTextField()
 
@@ -81,8 +80,7 @@ internal class ExtractWidgetDialog(
     }
 
     private fun updateRefactoringOptions() {
-        myRefactoring.setName(myNameField.text)
-        myRefactoring.sendOptions()
+        myRefactoring.updateName(myNameField.text)
     }
 
     override fun doAction() {
